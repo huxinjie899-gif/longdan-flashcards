@@ -1,0 +1,28 @@
+{
+  "name": "龙单词 · 英语闪卡",
+  "short_name": "龙单词",
+  "description": "商务英语、四级、六级三词库英语闪卡，带美式女声发音、拼写练习与单词本。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5edff",
+  "theme_color": "#f5edff",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
