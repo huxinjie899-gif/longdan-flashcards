@@ -852,6 +852,25 @@
     border: 1px solid #e6def3;
     border-radius: 12px;
   }
+  .wb-row.selected { border-color: #b79be6; background: #f3edff; box-shadow: inset 0 0 0 1px rgba(118, 85, 183, 0.12); }
+  .wb-pick {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 36px;
+    min-height: 44px;
+    margin: -6px 0 -6px -6px;
+    cursor: pointer;
+  }
+  .wb-pick-input {
+    width: 22px;
+    height: 22px;
+    margin: 10px 0 0;
+    accent-color: #7655b7;
+    cursor: pointer;
+    flex: none;
+  }
   .wb-main { flex: 1; min-width: 0; }
   .wb-word-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .wb-word { font-size: 19px; font-weight: bold; color: #4a2f85; overflow-wrap: anywhere; }
@@ -928,10 +947,35 @@
     padding: 10px 8px;
     font-size: 15px;
   }
+  .wb-pickbar {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1.5px dashed #cdbbe8;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fbf8ff 0%, #f5effd 100%);
+  }
+  .wb-pick-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+  .wb-pick-count { font-size: 13px; font-weight: bold; color: #5a3f96; }
+  .wb-pick-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wb-pick-tool {
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #5a4a7d;
+    background: #ede7f6;
+    box-shadow: none;
+    border-radius: 8px;
+  }
+  .wb-pick-tool:hover { color: #4a3b6b; background: #e0d6ee; box-shadow: none; }
+  .wb-pick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .wb-pick-actions button { width: 100%; min-height: 44px; margin: 0; padding: 9px 8px; font-size: 14px; }
+  .wb-pick-note { margin-top: 7px; font-size: 11px; line-height: 1.55; color: #6b5d8a; text-align: center; }
   .wb-note { font-size: 12px; color: #6b5d8a; text-align: center; margin-top: 10px; line-height: 1.6; }
   .wb-manage { font-size: 11px; color: #6b5d8a; text-align: center; margin-top: 10px; line-height: 1.5; }
   @media (max-width: 560px) {
     .wb-actions { grid-template-columns: 1fr; }
+    .wb-pick-actions { grid-template-columns: 1fr; }
   }
   @media (hover: none) and (pointer: coarse) {
     .kbd-hint { display: none; }
@@ -1711,6 +1755,13 @@
   .wb-actions { gap: 9px; }
   #wbReviewBtn { border-color: #a17ca8; background: linear-gradient(180deg,#fff1fa 0%,#f1d2ea 100%); color: #4e2d5c; box-shadow: 0 4px 0 #a37ca2, inset 0 1px 0 #fff; }
   #wbSpellBtn { border-color: #9175b9; background: linear-gradient(180deg,#f7efff 0%,#ddcbf5 100%); color: #3e2a61; box-shadow: 0 4px 0 #8d70ac, inset 0 1px 0 #fff; }
+  .wb-pickbar { border-color: #c8b2e4; background: linear-gradient(180deg, #fffafd 0%, #f4ebfd 100%); }
+  .wb-pick-tool { border-color: #c7b4de; background: linear-gradient(180deg, #fffdfb 0%, #f1e8fb 100%); color: #51376f; box-shadow: 0 2px 0 #d3c1e6; }
+  .wb-pick-actions .wb-pick-cards { border-color: #a17ca8; background: linear-gradient(180deg, #fff1fa 0%, #f1d2ea 100%); color: #4e2d5c; box-shadow: 0 4px 0 #a37ca2, inset 0 1px 0 #fff; }
+  .wb-pick-actions .wb-pick-spell { border-color: #9175b9; background: linear-gradient(180deg, #f7efff 0%, #ddcbf5 100%); color: #3e2a61; box-shadow: 0 4px 0 #8d70ac, inset 0 1px 0 #fff; }
+  .wb-pick-actions .wb-pick-cards:disabled,
+  .wb-pick-actions .wb-pick-spell:disabled,
+  .wb-pick-tool:disabled { border-color: #beaed4; background: linear-gradient(180deg, #faf6ff, #ebe2f5); color: #756589; box-shadow: 0 2px 0 #d8cae6; }
   /* —— 晚安退出页沿用同样的纸页与星光 —— */
   .exit-screen {
     background-color: #f5edff;
@@ -1961,6 +2012,20 @@
           <button type="button" class="btn-green" id="wbStudyBtn" onclick="startWordbook('cards')">📖 卡片学习</button>
           <button type="button" id="wbReviewBtn" onclick="startWordbook('review')">📅 复习到期</button>
           <button type="button" id="wbSpellBtn" onclick="startWordbook('spell')">✍ 拼写练习</button>
+        </div>
+        <div id="wbPickbar" class="wb-pickbar" aria-label="自选卡片复习和拼写练习">
+          <div class="wb-pick-head">
+            <div class="wb-pick-count" id="wbPickedCount" role="status" aria-live="polite">已选 0 词</div>
+            <div class="wb-pick-tools">
+              <button type="button" id="wbPickPageBtn" class="wb-pick-tool" onclick="togglePickVisibleWordbook()">全选本页（0）</button>
+              <button type="button" id="wbPickClearBtn" class="wb-pick-tool" onclick="clearWordbookSelection()" disabled>清空已选</button>
+            </div>
+          </div>
+          <div class="wb-pick-actions">
+            <button type="button" class="wb-pick-cards" id="wbPickedCardsBtn" onclick="startSelectedWordbook('cards')" disabled>📖 自选卡片复习（0）</button>
+            <button type="button" class="wb-pick-spell" id="wbPickedSpellBtn" onclick="startSelectedWordbook('spell')" disabled>✍ 自选拼写练习（0）</button>
+          </div>
+          <div class="wb-pick-note">勾选单词后可自选复习或拼写；可跨搜索/筛选继续勾选，自选数量不受「单词数量」限制。</div>
         </div>
       </div>
       <div id="wbEmpty" class="wb-empty hidden">还没有收录单词。<br>去背一组单词，学过的词会自动出现在这里。</div>
@@ -2585,6 +2650,7 @@ function addToWordbook(item) {
 function removeFromWordbook(key) {
   if (!Object.prototype.hasOwnProperty.call(wordbook, key)) return;
   delete wordbook[key];
+  selectedWordbookKeys.delete(key);
   saveWordbook();
   updateWordbookBadge();
   if (mode === 'wordbook') renderWordbook();
@@ -2635,6 +2701,7 @@ function startReview() {
 }
 const WB_PAGE = 40;
 let wordbookLimit = WB_PAGE;
+let selectedWordbookKeys = new Set();
 
 function wordbookStatus(key) {
   const p = store[key];
@@ -2649,20 +2716,8 @@ function getWordbookEntries() {
     return { key: key, rec: rec, progress: store[key] || null, status: wordbookStatus(key) };
   });
 }
-function getFilteredWordbookEntries() {
-  const search = document.getElementById('wbSearch');
-  const filter = document.getElementById('wbFilter');
-  const q = search ? search.value.trim().toLowerCase() : '';
-  const f = filter ? filter.value : 'all';
-  const rank = { due: 0, learning: 1, mastered: 2 };
-  return getWordbookEntries().filter(function (entry) {
-    if (f !== 'all' && entry.status !== f) return false;
-    if (!q) return true;
-    const rec = entry.rec;
-    return rec.word.toLowerCase().includes(q) ||
-      displayMeaning(rec).toLowerCase().includes(q) ||
-      String(rec.phonetic || '').toLowerCase().includes(q);
-  }).sort(function (a, b) {
+function compareWordbookEntries(a, b) {
+    const rank = { due: 0, learning: 1, mastered: 2 };
     const byStatus = rank[a.status] - rank[b.status];
     if (byStatus) return byStatus;
     if (a.status === 'due') {
@@ -2675,13 +2730,52 @@ function getFilteredWordbookEntries() {
     const aw = a.rec.word.toLowerCase();
     const bw = b.rec.word.toLowerCase();
     return aw < bw ? -1 : aw > bw ? 1 : 0;
-  });
+}
+function sortWordbookEntries(entries) {
+  return entries.sort(compareWordbookEntries);
+}
+function getFilteredWordbookEntries() {
+  const search = document.getElementById('wbSearch');
+  const filter = document.getElementById('wbFilter');
+  const q = search ? search.value.trim().toLowerCase() : '';
+  const f = filter ? filter.value : 'all';
+  return sortWordbookEntries(getWordbookEntries().filter(function (entry) {
+    if (f !== 'all' && entry.status !== f) return false;
+    if (!q) return true;
+    const rec = entry.rec;
+    return rec.word.toLowerCase().includes(q) ||
+      displayMeaning(rec).toLowerCase().includes(q) ||
+      String(rec.phonetic || '').toLowerCase().includes(q);
+  }));
+}
+function getSelectedWordbookEntries() {
+  return sortWordbookEntries(getWordbookEntries().filter(function (entry) {
+    return selectedWordbookKeys.has(entry.key);
+  }));
 }
 function createWordbookRow(entry) {
   const rec = entry.rec;
   const statusNames = { due: '待复习', learning: '学习中', mastered: '已掌握' };
   const row = document.createElement('div');
   row.className = 'wb-row';
+  row.setAttribute('data-key', entry.key);
+  if (selectedWordbookKeys.has(entry.key)) row.classList.add('selected');
+  const pick = document.createElement('label');
+  pick.className = 'wb-pick';
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.className = 'wb-pick-input';
+  check.setAttribute('data-key', entry.key);
+  check.checked = selectedWordbookKeys.has(entry.key);
+  check.setAttribute('aria-label', '选择 ' + rec.word + ' 用于自选卡片复习或拼写');
+  check.addEventListener('change', function () {
+    if (check.checked) selectedWordbookKeys.add(entry.key);
+    else selectedWordbookKeys.delete(entry.key);
+    row.classList.toggle('selected', check.checked);
+    updateWordbookPickUI();
+  });
+  pick.appendChild(check);
+  row.appendChild(pick);
   const main = document.createElement('div');
   main.className = 'wb-main';
   const wordLine = document.createElement('div');
@@ -2720,6 +2814,55 @@ function createWordbookRow(entry) {
   row.appendChild(remove);
   return row;
 }
+function syncWordbookPickInputs() {
+  Array.prototype.forEach.call(document.querySelectorAll('#wbList .wb-pick-input'), function (input) {
+    const on = selectedWordbookKeys.has(input.getAttribute('data-key'));
+    input.checked = on;
+    const row = input.parentNode && input.parentNode.parentNode;
+    if (row && row.classList) row.classList.toggle('selected', on);
+  });
+}
+function updateWordbookPickUI() {
+  const selected = getSelectedWordbookEntries();
+  const n = selected.length;
+  const count = document.getElementById('wbPickedCount');
+  const pageBtn = document.getElementById('wbPickPageBtn');
+  const clearBtn = document.getElementById('wbPickClearBtn');
+  const cardsBtn = document.getElementById('wbPickedCardsBtn');
+  const spellBtn = document.getElementById('wbPickedSpellBtn');
+  if (count) count.innerText = '已选 ' + n + ' 词';
+  if (pageBtn) {
+    const page = getFilteredWordbookEntries().slice(0, wordbookLimit);
+    const pageAll = page.length > 0 && page.every(function (entry) { return selectedWordbookKeys.has(entry.key); });
+    pageBtn.innerText = (pageAll ? '取消本页（' : '全选本页（') + page.length + '）';
+    pageBtn.disabled = page.length === 0;
+  }
+  if (clearBtn) clearBtn.disabled = n === 0;
+  if (cardsBtn) {
+    cardsBtn.innerText = '📖 自选卡片复习（' + n + '）';
+    cardsBtn.disabled = n === 0;
+  }
+  if (spellBtn) {
+    spellBtn.innerText = '✍ 自选拼写练习（' + n + '）';
+    spellBtn.disabled = n === 0;
+  }
+}
+function togglePickVisibleWordbook() {
+  const page = getFilteredWordbookEntries().slice(0, wordbookLimit);
+  if (!page.length) return;
+  const allSelected = page.every(function (entry) { return selectedWordbookKeys.has(entry.key); });
+  page.forEach(function (entry) {
+    if (allSelected) selectedWordbookKeys.delete(entry.key);
+    else selectedWordbookKeys.add(entry.key);
+  });
+  syncWordbookPickInputs();
+  updateWordbookPickUI();
+}
+function clearWordbookSelection() {
+  selectedWordbookKeys.clear();
+  syncWordbookPickInputs();
+  updateWordbookPickUI();
+}
 function onWordbookFilterChange() {
   wordbookLimit = WB_PAGE;
   renderWordbook();
@@ -2730,6 +2873,9 @@ function showMoreWordbook() {
 }
 function renderWordbook() {
   updateWordbookBadge();
+  selectedWordbookKeys.forEach(function (key) {
+    if (!Object.prototype.hasOwnProperty.call(wordbook, key)) selectedWordbookKeys.delete(key);
+  });
   const all = getWordbookEntries();
   const counts = { due: 0, learning: 0, mastered: 0 };
   all.forEach(function (entry) { counts[entry.status]++; });
@@ -2774,11 +2920,13 @@ function renderWordbook() {
   studyBtn.disabled = pickedCount === 0;
   reviewBtn.disabled = reviewCount === 0;
   spellBtn.disabled = pickedCount === 0;
+  updateWordbookPickUI();
 }
 function openWordbook() {
   isReview = false;
   reviewOnlyWordbook = false;
   wordbookLimit = WB_PAGE;
+  selectedWordbookKeys.clear();
   const search = document.getElementById('wbSearch');
   const filter = document.getElementById('wbFilter');
   if (search) search.value = '';
@@ -2794,6 +2942,21 @@ function startWordbook(kind) {
   sessionWords = chosen.map(function (entry) { return entry.rec; });
   sessionOrigin = 'wordbook';
   reviewOnlyWordbook = kind === 'review';
+  isReview = reviewOnlyWordbook;
+  sessionCommitted = false;
+  currentIndex = 0;
+  viewedSet = new Set();
+  document.getElementById('card').classList.remove('flipped');
+  if (kind === 'spell') { startSpelling(); return; }
+  showView('study');
+  renderCard();
+}
+function startSelectedWordbook(kind) {
+  const entries = getSelectedWordbookEntries();
+  if (!entries.length) return;
+  sessionWords = entries.map(function (entry) { return entry.rec; });
+  sessionOrigin = 'wordbook';
+  reviewOnlyWordbook = kind === 'cards';
   isReview = reviewOnlyWordbook;
   sessionCommitted = false;
   currentIndex = 0;
