@@ -1285,7 +1285,7 @@
   .nav-btn { border-color: #a48bc5; background: linear-gradient(180deg, #fffefa 0%, #f4e9fc 100%); color: #4f386e; box-shadow: 0 3px 0 #b9a1d6, inset 0 1px 0 #fff; text-shadow: none; }
   .nav-btn:hover { background: linear-gradient(180deg, #fff 0%, #f9f0ff 100%); box-shadow: 0 4px 0 #b9a1d6; }
   .nav-btn:disabled { border-color: #cbbbe0; background: linear-gradient(180deg,#fbf7ff,#efe7f7); color: #786a8c; box-shadow: 0 2px 0 #dfd2ea; }
-  .speak-btn { border-color: #956b9e; background: linear-gradient(180deg, #fbe8f6 0%, #ebc7e8 58%, #d8a9d4 100%); color: #4f2f5e; box-shadow: 0 4px 0 #996d9e, inset 0 1px 0 #fff; }
+  .speak-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-color: #956b9e; background: linear-gradient(180deg, #fbe8f6 0%, #ebc7e8 58%, #d8a9d4 100%); color: #4f2f5e; box-shadow: 0 4px 0 #996d9e, inset 0 1px 0 #fff; }
   .speak-btn:hover { background: linear-gradient(180deg,#fff3fc 0%,#f3d5f0 58%,#e4bae0 100%); color:#401f50; box-shadow:0 6px 0 #996d9e, inset 0 1px 0 #fff, 0 8px 15px rgba(112,62,105,.18); }
   .answer-btn {
     border: 1.5px dashed #bea5d9;
@@ -1413,7 +1413,9 @@
   .set-opt:hover { background: #fff2fb; border-color: #b698d2; color: #41285c; box-shadow: 0 2px 0 #dfd0ee; }
   .set-opt.on { border-style: solid; border-color: #9171b9; background: linear-gradient(180deg, #f8e9ff 0%, #e0c9f5 100%); color: #412859; box-shadow: 0 2px 0 #c2a7dc; }
   .set-note { color: #6f5b89; }
-  .voice-note { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #d5c2e8; color: #563a78; }
+  .voice-note { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #d5c2e8; color: #563a78; }
+  .speak-icon { width: 22px; height: 22px; flex: 0 0 auto; display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85)); }
+  .voice-note .speak-icon { width: 18px; height: 18px; filter: none; }
   /* —— 进度条：像手帐里的糖果刻度 —— */
   .prog-row { gap: 12px; align-items: center; }
   .prog-row .prog-track {
@@ -1714,6 +1716,7 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  body[data-mode="study"] .desk-pet { cursor: default; touch-action: manipulation; }
   .desk-pet::after {
     content: '✦';
     position: absolute;
@@ -1773,7 +1776,7 @@
   <button type="button" class="set-opt" data-fx="bubble" onclick="setFx('bubble')">○ 泡泡上升</button>
   <button type="button" class="set-opt" data-fx="snow" onclick="setFx('snow')">❄️ 雪花飘落</button>
   <div class="set-note">选择会自动记住，下次打开仍然生效。</div>
-  <div class="set-note voice-note">🔊 发音音色：美式女声 · Ava</div>
+  <div class="set-note voice-note"><svg class="speak-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M5 12.3h4.6c.5 0 1-.2 1.4-.5l5.5-4.4c.9-.7 2.1 0 2.1 1v15.2c0 1-1.2 1.7-2.1 1l-5.5-4.4c-.4-.3-.9-.5-1.4-.5H5c-.8 0-1.5-.7-1.5-1.5v-4.4c0-.8.7-1.5 1.5-1.5Z" fill="#ffe1f3" stroke="#79539f" stroke-width="1.9" stroke-linejoin="round"/><path d="M21.3 11.7c1.4 1.2 2.2 2.7 2.2 4.4s-.8 3.2-2.2 4.4" fill="none" stroke="#79539f" stroke-width="1.9" stroke-linecap="round"/><path d="M24.7 8.7c2.2 2 3.6 4.5 3.6 7.4s-1.4 5.4-3.6 7.4" fill="none" stroke="#b37bc4" stroke-width="1.9" stroke-linecap="round"/><path d="M25.7 3.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6Z" fill="#fff6ec" stroke="#b37bc4" stroke-width="1" stroke-linejoin="round"/></svg><span>发音音色：美式女声 · Ava</span></div>
 </div>
 <div id="fxLayer"></div>
 <!-- 桌宠：各页面默认表情随流程切换，点击互动 -->
@@ -1975,7 +1978,7 @@
 
     <div class="controls study-actions">
       <button type="button" id="prevBtn" class="nav-btn" onclick="prevCard()">← 上一张</button>
-      <button type="button" class="speak-btn" onclick="speakCurrent()" title="美式女声 · Ava（预生成神经语音）">🔊 发音</button>
+      <button type="button" class="speak-btn" onclick="speakCurrent()" title="美式女声 · Ava（预生成神经语音）"><svg class="speak-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M5 12.3h4.6c.5 0 1-.2 1.4-.5l5.5-4.4c.9-.7 2.1 0 2.1 1v15.2c0 1-1.2 1.7-2.1 1l-5.5-4.4c-.4-.3-.9-.5-1.4-.5H5c-.8 0-1.5-.7-1.5-1.5v-4.4c0-.8.7-1.5 1.5-1.5Z" fill="#ffe1f3" stroke="#79539f" stroke-width="1.9" stroke-linejoin="round"/><path d="M21.3 11.7c1.4 1.2 2.2 2.7 2.2 4.4s-.8 3.2-2.2 4.4" fill="none" stroke="#79539f" stroke-width="1.9" stroke-linecap="round"/><path d="M24.7 8.7c2.2 2 3.6 4.5 3.6 7.4s-1.4 5.4-3.6 7.4" fill="none" stroke="#b37bc4" stroke-width="1.9" stroke-linecap="round"/><path d="M25.7 3.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6Z" fill="#fff6ec" stroke="#b37bc4" stroke-width="1" stroke-linejoin="round"/></svg><span>发音</span></button>
       <button type="button" id="nextBtn" class="nav-btn" onclick="nextCard()">下一张 →</button>
       <button type="button" id="studyStartBtn" class="btn-green hidden" onclick="startSpelling()">开始拼写</button>
     </div>
@@ -2211,16 +2214,16 @@ function loadPetPositions() {
   try {
     const parsed = JSON.parse(localStorage.getItem(PET_POS_KEY) || '{}');
     if (!parsed || typeof parsed !== 'object') return;
-    let hadLegacySplashPosition = false;
+    let hadFixedPosition = false;
     Object.keys(PET_DEFAULT_BY_MODE).forEach(function (name) {
       const p = parsed[name];
-      if (name === 'splash') {
-        if (p) hadLegacySplashPosition = true; // 开始页龙娘已固定居中，顺手清掉旧版本记下的位置
+      if (name === 'splash' || name === 'study') {
+        if (p) hadFixedPosition = true; // 开始页固定居中；学习单词页固定右下，清掉旧版本记下的位置
         return;
       }
       if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) petPositions[name] = { x: p.x, y: p.y };
     });
-    if (hadLegacySplashPosition) savePetPositions();
+    if (hadFixedPosition) savePetPositions();
   } catch (e) {}
 }
 function savePetPositions() {
@@ -2238,7 +2241,7 @@ function applyPetPosition() {
   if (mode === 'splash') return;
   const el = document.getElementById('deskPet');
   const pos = petPositions[mode];
-  if (!el || !pos) return;
+  if (!el || !pos) { positionPetBubble(); return; }
   const width = el.offsetWidth || 110;
   const height = el.offsetHeight || 110;
   const x = Math.max(4, Math.min(window.innerWidth - width - 4, pos.x));
@@ -2255,7 +2258,7 @@ function petPointerDown(e) {
   if (!document.getElementById('exitScreen').classList.contains('hidden')) return;
   if (petDrag) return;
   const el = e.currentTarget;
-  if (el.id === 'splashPetBtn') return; // 开始页只允许点击互动，不拖动
+  if (el.id === 'splashPetBtn' || mode === 'study') return; // 开始页与学习单词页只允许点击互动，不拖动
   const rect = el.getBoundingClientRect();
   const width = el.offsetWidth || rect.width;
   const height = el.offsetHeight || rect.height;
