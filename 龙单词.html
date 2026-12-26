@@ -2049,6 +2049,40 @@
    words.js 商务英语 / words_cet4.js 四级 / words_cet6.js 六级。
    想扩充词库，只需编辑对应数据文件，保存后刷新本页自动生效。
    流程：选词库 → 随机抽 10~50 词背卡片 → 拼写测试 → 错词循环重练 → 总结。 */
+/* 旧手机兼容垫片：这些 API 在部分旧 iOS Safari / Android 浏览器里缺失，会中断启动脚本。 */
+if (!Object.values) {
+  Object.values = function (obj) {
+    if (obj == null) throw new TypeError('Cannot convert undefined or null to object');
+    return Object.keys(Object(obj)).map(function (k) { return obj[k]; });
+  };
+}
+if (typeof NodeList !== 'undefined' && NodeList.prototype && !NodeList.prototype.forEach) {
+  NodeList.prototype.forEach = Array.prototype.forEach;
+}
+if (!Array.prototype.includes) {
+  Array.prototype.includes = function (searchElement, fromIndex) {
+    var len = this.length >>> 0;
+    var k = fromIndex == null ? 0 : Number(fromIndex) || 0;
+    if (k < 0) k = Math.max(0, len + k);
+    for (; k < len; k++) {
+      var v = this[k];
+      if (v === searchElement || (v !== v && searchElement !== searchElement)) return true;
+    }
+    return false;
+  };
+}
+if (!String.prototype.padStart) {
+  String.prototype.padStart = function (targetLength, padString) {
+    var str = String(this);
+    var target = Number(targetLength) || 0;
+    if (str.length >= target) return str;
+    var pad = padString === undefined ? ' ' : String(padString);
+    if (!pad) return str;
+    var fill = '';
+    while (fill.length < target - str.length) fill += pad;
+    return fill.slice(0, target - str.length) + str;
+  };
+}
 const LIBRARIES = {
   bec:  { name: '商务英语', words: (window.WORDS && window.WORDS.length) ? window.WORDS :
           [{ word: "Invoice", phonetic: "/ˈɪnvɒɪs/", meaning: "商业发票；发货清单" }] },
@@ -3163,7 +3197,9 @@ function spellKey(s) {
   return normalize(s).replace(/[^a-z0-9]/g, '');
 }
 function letterCount(word) {
-  return (word.match(/\p{L}/gu) || []).length;
+  // 避免使用 Unicode 属性转义（property escape）：旧版 iOS Safari / Android Chrome 会在解析阶段直接报 SyntaxError，导致整页脚本失效。
+  // 词库中的单词均为拉丁字母，这里统计拉丁字母即可；兼容到 ES2015 浏览器。
+  return (String(word || '').match(/[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/g) || []).length;
 }
 
 function startSpelling() {
