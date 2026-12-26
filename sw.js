@@ -1,5 +1,5 @@
 /* 龙单词分享版的离线壳。页面和脚本网络优先（更新后自动拿新版），离线回退缓存；音频按需缓存。 */
-const CACHE = 'longdan-ava-20261226-142339';
+const CACHE = 'longdan-ava-20261226-144438';
 const CORE = [
   './',
   './index.html',
