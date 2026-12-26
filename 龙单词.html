@@ -1492,6 +1492,64 @@
   .front .front-phon { color: #6d5689; }
   .back .phonetic { color: #5a4179; font-weight: 600; }
   .back .meaning { color: #35204e; font-weight: 600; }
+  /* —— 龙娘对话框：例句从卡片背面移到她身旁的气泡里 —— */
+  .pet-bubble {
+    position: fixed;
+    z-index: 44;
+    width: clamp(184px, 58vw, 300px);
+    max-width: calc(100vw - 16px);
+    padding: 10px 12px 11px;
+    box-sizing: border-box;
+    border: 2px solid #8b6db9;
+    border-radius: 18px 18px 6px 18px;
+    background: #fffdf8;
+    color: #38224f;
+    text-align: left;
+    box-shadow: 0 5px 0 rgba(196, 174, 226, 0.55), 0 10px 22px rgba(93, 65, 139, 0.16);
+    pointer-events: none;
+    animation: bubble-in 0.22s ease both;
+  }
+  .pet-bubble::before {
+    content: '';
+    position: absolute;
+    right: -9px;
+    bottom: 18px;
+    width: 14px;
+    height: 14px;
+    background: #fffdf8;
+    border-top: 2px solid #8b6db9;
+    border-right: 2px solid #8b6db9;
+    border-radius: 0 3px 0 0;
+    transform: rotate(45deg);
+  }
+  .pet-bubble.is-above { border-radius: 18px 18px 18px 6px; }
+  .pet-bubble.is-above::before { right: 22px; bottom: -9px; transform: rotate(135deg); }
+  .pet-bubble-label {
+    display: inline-block;
+    margin-bottom: 3px;
+    padding: 1px 8px 2px;
+    border-radius: 999px;
+    background: #f0e1fb;
+    color: #613d87;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .pet-bubble-en { color: #34204e; font-size: 13px; line-height: 1.38; font-weight: 600; overflow-wrap: anywhere; }
+  .pet-bubble-zh { color: #65507f; font-size: 12px; line-height: 1.34; margin-top: 3px; overflow-wrap: anywhere; }
+  .pet-bubble .example-target { color: #7a3fa2; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+  .pet-bubble.is-dense { padding: 6px 9px 7px; border-radius: 15px 15px 5px 15px; }
+  .pet-bubble.is-dense.is-above { border-radius: 15px 15px 15px 5px; }
+  .pet-bubble.is-dense .pet-bubble-label { margin-bottom: 1px; padding: 0 6px 1px; font-size: 10px; }
+  .pet-bubble.is-dense .pet-bubble-en { font-size: 11.5px; line-height: 1.3; }
+  .pet-bubble.is-dense .pet-bubble-zh { font-size: 10.5px; line-height: 1.28; margin-top: 1px; }
+  .pet-bubble.is-xdense { padding: 4px 7px 5px; }
+  .pet-bubble.is-xdense .pet-bubble-en { font-size: 10.5px; line-height: 1.24; }
+  .pet-bubble.is-xdense .pet-bubble-zh { font-size: 9.5px; line-height: 1.22; }
+  @keyframes bubble-in {
+    from { opacity: 0; transform: translateY(5px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
   .front-tip, .back-tip {
     margin-top: 13px;
     padding: 3px 12px 4px;
@@ -1693,6 +1751,12 @@
     .desk-pet { --pet-size: 112px; bottom: max(18px, env(safe-area-inset-bottom)); }
     body[data-mode="study"], body[data-mode="spell"], body[data-mode="summary"] { padding-bottom: 60px; }
   }
+  /* 矮窗口下学习/拼写/结算桌宠稍微收一点，给龙娘例句对话框和开始拼写留空间。 */
+  @media (max-height: 760px) {
+    body[data-mode="study"] .desk-pet,
+    body[data-mode="spell"] .desk-pet,
+    body[data-mode="summary"] .desk-pet { --pet-size: 112px; right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); }
+  }
   @media (prefers-reduced-motion: reduce) {
     button, .book, .card { transition: none !important; }
   }
@@ -1716,6 +1780,12 @@
 <button type="button" id="deskPet" class="desk-pet hidden" onclick="petInteract()" aria-label="桌宠：喜欢，点击摸摸头" title="桌宠：喜欢 · 点击摸摸头">
   <img id="petImg" width="480" height="480" alt="" decoding="async">
 </button>
+<!-- 龙娘对话框：学习页显示当前词的例句，放在桌宠左侧；不拦截点击/拖动。 -->
+<div id="petBubble" class="pet-bubble hidden" role="status" aria-live="polite" aria-label="龙娘的单词例句">
+  <div class="pet-bubble-label">龙娘 · 例句</div>
+  <div class="pet-bubble-en" id="petBubbleEn" lang="en"></div>
+  <div class="pet-bubble-zh" id="petBubbleZh" lang="zh-CN"></div>
+</div>
 <div id="exitScreen" class="exit-screen hidden" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
   <div class="exit-card">
     <img id="exitImg" width="480" height="480" alt="晚安">
@@ -1951,6 +2021,7 @@
 <script src="words_cet4.js"></script>
 <script src="words_cet6.js"></script>
 <script src="audio_index.js"></script>
+<script src="examples.js"></script>
 <script>
 /* 词汇全部来自同目录的数据文件（后端）：
    words.js 商务英语 / words_cet4.js 四级 / words_cet6.js 六级。
@@ -1968,6 +2039,94 @@ function hasLibrary(key) {
 /* 仅用于展示的轻量整理：统一分类写法，修掉词典里夹在汉字之间的排版空格。 */
 function displayMeaning(item) {
   return String((item && item.meaning) || '').replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g, '$1');
+}
+/* 例句按“词库 + 归一化拼写”取，跨词库同形词各用符合本库释义的句子。 */
+function exampleFor(item) {
+  const map = window.WORD_EXAMPLES;
+  if (!map || typeof map !== 'object' || !item || !item.word) return null;
+  const lib = item.lib || currentLib || '';
+  const key = lib + '|' + normalizeSpeechKey(item.word);
+  if (!Object.prototype.hasOwnProperty.call(map, key)) return null;
+  const rec = map[key];
+  if (!rec || typeof rec.en !== 'string' || !rec.en.trim()) return null;
+  return { en: rec.en.trim(), zh: typeof rec.zh === 'string' ? rec.zh.trim() : '' };
+}
+function highlightExampleWord(el, sentence, word) {
+  el.textContent = '';
+  const escaped = String(word || '').trim()
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/\s+/g, '\\s+');
+  let match = null;
+  try { match = new RegExp('(' + escaped + ')', 'i').exec(sentence); } catch (e) {}
+  if (!match) { el.textContent = sentence; return; }
+  el.appendChild(document.createTextNode(sentence.slice(0, match.index)));
+  const mark = document.createElement('span');
+  mark.className = 'example-target';
+  mark.textContent = match[0];
+  el.appendChild(mark);
+  el.appendChild(document.createTextNode(sentence.slice(match.index + match[0].length)));
+}
+function hidePetBubble() {
+  const bubble = document.getElementById('petBubble');
+  if (!bubble) return;
+  bubble.classList.add('hidden');
+  const en = document.getElementById('petBubbleEn');
+  const zh = document.getElementById('petBubbleZh');
+  if (en) en.textContent = '';
+  if (zh) zh.textContent = '';
+}
+function positionPetBubble() {
+  const bubble = document.getElementById('petBubble');
+  const pet = document.getElementById('deskPet');
+  if (!bubble || !pet || bubble.classList.contains('hidden') || mode !== 'study') return;
+  if (pet.classList.contains('hidden')) { bubble.classList.add('hidden'); return; }
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const petRect = pet.getBoundingClientRect();
+  const controls = document.querySelector('#studyView .controls');
+  const controlsBottom = controls ? controls.getBoundingClientRect().bottom : 0;
+  bubble.classList.remove('is-dense', 'is-xdense', 'is-above');
+  let bw = bubble.offsetWidth;
+  let bh = bubble.offsetHeight;
+  let bottom = Math.min(vh - 8, petRect.bottom);
+  let topLimit = Math.max(8, controlsBottom + 6);
+  // 常规位置：对话框在龙娘左侧、底边与龙娘对齐。空间不够才收紧字号。
+  let left = petRect.left - 6 - bw;
+  let top = bottom - bh;
+  const needHeight = () => {
+    bh = bubble.offsetHeight;
+    top = bottom - bh;
+    return top < topLimit;
+  };
+  if (needHeight()) bubble.classList.add('is-dense');
+  if (needHeight()) bubble.classList.add('is-xdense');
+  let above = false;
+  if (left < 6) {
+    // 龙娘被拖到屏幕左侧时，把对话框改放到她上方，避免超出屏幕。
+    above = true;
+    left = Math.max(6, Math.min(vw - bw - 6, petRect.left));
+    top = petRect.top - bh - 10;
+    if (top < 6) top = Math.max(6, Math.min(vh - bh - 6, bottom - bh));
+    bubble.classList.add('is-above');
+  } else {
+    left = Math.min(left, vw - bw - 6);
+    top = Math.max(top, topLimit);
+  }
+  bubble.style.left = Math.max(6, Math.round(left)) + 'px';
+  bubble.style.top = Math.max(6, Math.round(top)) + 'px';
+}
+function updatePetBubble() {
+  const bubble = document.getElementById('petBubble');
+  const en = document.getElementById('petBubbleEn');
+  const zh = document.getElementById('petBubbleZh');
+  if (!bubble || !en || !zh) return;
+  const item = (mode === 'study' && sessionWords && sessionWords[currentIndex]) ? sessionWords[currentIndex] : null;
+  const rec = item ? exampleFor(item) : null;
+  if (!rec) { hidePetBubble(); return; }
+  highlightExampleWord(en, rec.en, item.word);
+  zh.textContent = rec.zh;
+  bubble.classList.remove('hidden');
+  bubble.classList.remove('is-dense', 'is-xdense', 'is-above');
+  positionPetBubble();
 }
 function topicLabel(item) {
   const topic = String((item && item.topic) || '').trim();
@@ -2089,6 +2248,7 @@ function applyPetPosition() {
   el.style.top = y + 'px';
   el.style.right = 'auto';
   el.style.bottom = 'auto';
+  positionPetBubble();
 }
 function petPointerDown(e) {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -2136,6 +2296,7 @@ function petPointerMove(e) {
   const y = Math.max(4, Math.min(window.innerHeight - height - 4, e.clientY - petDrag.offsetY));
   petDrag.el.style.left = x + 'px';
   petDrag.el.style.top = y + 'px';
+  positionPetBubble();
 }
 function petPointerUp(e) {
   if (!petDrag || e.pointerId !== petDrag.pointerId) return;
@@ -2152,6 +2313,7 @@ function petPointerUp(e) {
   savePetPositions();
   el.style.left = petPositions[mode].x + 'px';
   el.style.top = petPositions[mode].y + 'px';
+  positionPetBubble();
 }
 function preloadPet() {
   Object.keys(PET_IMAGES).forEach(function (name) {
@@ -2658,6 +2820,7 @@ function showView(name) {
   document.getElementById('spellView').classList.toggle('hidden', name !== 'spell');
   document.getElementById('summaryView').classList.toggle('hidden', name !== 'summary');
   document.getElementById('deskPet').classList.toggle('hidden', name === 'splash');
+  if (name === 'study') updatePetBubble(); else hidePetBubble();
   document.querySelector('.page-wrap').classList.toggle('wordbook-open', name === 'wordbook');
   if (name === 'menu') syncSettingControls();
   if (name === 'wordbook') renderWordbook();
@@ -2703,6 +2866,7 @@ function renderCard() {
   document.getElementById('wordFront').innerText = item.word;
   document.getElementById('phonetic').innerText = item.phonetic || '';
   document.getElementById('meaning').innerText = displayMeaning(item);
+  updatePetBubble();
   document.getElementById('frontPhon').innerText = item.phonetic || '';
   setCardAria(document.getElementById('card').classList.contains('flipped'));
   renderStudyProgress();
@@ -2731,6 +2895,7 @@ function renderStudyProgress() {
     startBtn.classList.toggle('hidden', !(total > 0 && viewedSet.size >= total));
     startBtn.disabled = busy;
   }
+  positionPetBubble();
 }
 function markCurrentViewed() {
   if (!viewedSet.has(currentIndex)) {
@@ -3294,6 +3459,7 @@ function closeApp() {
   saveSettings();
   saveStore();
   saveWordbook();
+  hidePetBubble();
   document.getElementById('deskPet').classList.add('hidden');
   document.getElementById('homeBtn').classList.add('hidden');
   document.getElementById('setBtn').classList.add('hidden');
@@ -3335,7 +3501,7 @@ loadPetPositions();
   el.addEventListener('pointerup', petPointerUp);
   el.addEventListener('pointercancel', petPointerUp);
 }
-window.addEventListener('resize', function () { if (!petDrag) applyPetPosition(); });
+window.addEventListener('resize', function () { if (!petDrag) applyPetPosition(); positionPetBubble(); });
 document.getElementById('exitImg').src = PET_IMAGES.night;
 setPet('like', false);
 showView('splash');
